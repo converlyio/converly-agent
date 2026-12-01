@@ -135,7 +135,7 @@ Run `converly install status <site_id>`. Unless detection is "confirmed" with so
 
 ### 10. Verify with a real submission
 
-**If the flow uses the `api` trigger,** a form submission doesn't test it. First check the backend change is live, including the form attribute from the developer guide. Then ask the user to complete a real conversion the way a customer would, including any verification or payment, and look for it as below. If nothing arrives, check whether the backend called Converly and what the SDK or webhook returned. Converly being seen on the site doesn't prove the backend call works. Treat the backend work as unfinished until a real conversion arrives.
+**If the flow uses the `api` trigger,** a form submission doesn't test it. First check the backend change is live, including the form attribute from the developer guide. Then ask the user to complete a real conversion the way a customer would, including any verification or payment, ask which email they used, and look for it as below. Treat the backend work as unfinished until a real conversion arrives.
 
 Otherwise, once the snippet is in place, ask the user to submit the form on their website the way a visitor would, and the email they used. Then look for it:
 
@@ -145,7 +145,8 @@ converly events list --email <the email they used>
 
 With a normal CLI sign-in, emails are never shown in results, so the email filter is how you find their test. Check the event's flow and time match their test. Allow a minute, and a little longer for tools that were connected with a sign-in, such as Typeform or Calendly. If the email search finds nothing, also look at `converly events list --flow <flow_id> --limit 10` before deciding it didn't arrive, because a test can arrive without its email.
 - **The conversion is there.** Run `converly events get <event_id>` to see what each ad platform did with it. If every platform accepted it, pass on the note that comes with it as written. If one failed, tell the user what they need to do, do your part as the reply says, and offer to make the fix.
-- **The conversion isn't there.** Run `converly install status <site_id>` to find out why.
+- **The conversion isn't there, and the flow uses `api`.** Check whether the backend called Converly and what the SDK or webhook returned. If it reports a missing correlation, check the form attribute from the developer guide. Converly being seen on the site doesn't prove the backend call works. After fixing the problem, ask the user to complete the whole conversion again, including any verification or payment.
+- **The conversion isn't there, for any other trigger.** Run `converly install status <site_id>` to find out why.
   - `origin_authorized` false means the website address on the site is wrong. Fix it with `converly sites update` and ask for another submission.
   - Otherwise, "confirmed" with source "heartbeat" means Converly is running on the site, so the snippet is fine and the form wasn't picked up. Check the flow uses the right form tool and the right page or form, and that the submission really went through.
   - "never_seen" means Converly hasn't seen the script yet, which doesn't mean it isn't installed. Work through the steps the reply gives.
