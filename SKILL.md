@@ -31,7 +31,7 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
 
 ## Steps
 
-0. **Install the CLI and sign in.** (CLI only.)
+0. **Install the CLI and sign in.**
 
    ```
    npm install -g @converly/cli        # or run every command as npx @converly/cli ...
