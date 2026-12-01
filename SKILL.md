@@ -71,7 +71,7 @@ converly triggers <tool>
 
 The reply lists the tool's filters in plain words, where each value comes from, and a ready-to-run example. Use it to narrow the flow to the form, page or event type the user wants.
 
-- **If the tool needs connecting** (its `setup` block says `requires_connection: true`, as Typeform and Calendly do), connect it first. Run `converly triggers connect <tool> --site <site_id>`, share the link, explain the account owner must open it in their browser and sign in, and ask them to tell you when they've finished. Confirm with `converly handoffs wait <id>`. If the connect reply says `already_connected: true` instead, it is already connected and there is no link to share. If the result lists steps the user still has to do in the tool itself, pass them on, and treat setup as unfinished until the first conversion arrives. Then list the account's real forms or event types:
+- **If the tool needs connecting** (its `setup` block says `requires_connection: true`, as Typeform and Calendly do), connect it first. For the `api` trigger, follow the paragraph after this list instead. Run `converly triggers connect <tool> --site <site_id>`, share the link, explain the account owner must open it in their browser and sign in, and ask them to tell you when they've finished. Confirm with `converly handoffs wait <id>`. If the connect reply says `already_connected: true` instead, it is already connected and there is no link to share. If the result lists steps the user still has to do in the tool itself, pass them on, and treat setup as unfinished until the first conversion arrives. Then list the account's real forms or event types:
 
   ```
   converly triggers options <tool> --site <site_id>
@@ -135,7 +135,9 @@ Run `converly install status <site_id>`. Unless detection is "confirmed" with so
 
 ### 10. Verify with a real submission
 
-Once the snippet is in place, ask the user to submit the form on their website the way a visitor would, and the email they used. Then look for it:
+**If the flow uses the `api` trigger,** a form submission doesn't test it. First check the backend change is live, including the form attribute from the developer guide. Then ask the user to complete a real conversion the way a customer would, including any verification or payment, and look for it as below. If nothing arrives, check whether the backend called Converly and what the SDK or webhook returned. Converly being seen on the site doesn't prove the backend call works. Treat the backend work as unfinished until a real conversion arrives.
+
+Otherwise, once the snippet is in place, ask the user to submit the form on their website the way a visitor would, and the email they used. Then look for it:
 
 ```
 converly events list --email <the email they used>
