@@ -23,7 +23,7 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
 ## Rules
 
 1. **Never handle credentials in chat.** Don't ask the user to paste an API key, and never print `CONVERLY_API_KEY` or any token. Sign-in is `converly login`, which happens in the user's browser.
-2. **Connecting needs a person.** Connect links (`destinations connect`, `triggers connect`) return a URL a person opens in their browser. Never say something is connected until `converly handoffs wait <id>` returns `"status": "completed"`, and never work around it by asking for tokens.
+2. **Connecting needs a person.** Connect links (`destinations connect`, `triggers connect`) return a URL a person opens in their browser. Never say something is connected until `converly handoffs wait <id>` returns `"status": "completed"`, or the connect reply itself says `already_connected: true`. Never work around it by asking for tokens.
 3. **Don't answer from general knowledge about how Converly or an ad platform behaves.** Use the command output or `converly docs search`, and if neither answers it, say so.
 4. **Never guess ids or values.** Sites, flows, conversions and handoffs come from command output. Filter values come from the user or from `converly triggers options`. A value in angle brackets, like `<form id ...>`, is an example. Converly refuses it, so replace it with a real value.
 5. **Ask first before anything you can't take back or that leaves this conversation.** Deleting a flow (`flows delete --yes`), unpublishing a live flow, disconnecting a destination, creating a conversion in the user's ad account (`destinations create-conversion`), and contacting support (`support --yes`). If the user only wants a flow to stop sending, unpublish it instead of deleting it.
@@ -45,7 +45,7 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
 
 1. **Understand the goal.** Ask which form or booking tool the site uses (Typeform, Webflow forms, Gravity Forms, Calendly and so on), which ad platform conversions should go to, which submissions or bookings should count (a particular form, page or event type), and the website's address, unless the user already said. Most sites have more than one form. If you can read the site's code or pages, answer what you can yourself and ask the rest in one message.
 
-   While you ask, quietly run `converly status` and `converly whoami`, so you can skip steps that are already done. If the account has no active trial or subscription, every change will be refused, so tell the user now to sort out their plan in Converly at app.converly.io, rather than halfway through.
+   While you ask, quietly run `converly whoami` and `converly status`, so you can skip steps that are already done. `whoami` lists the account's websites. If there is more than one, ask which one and pass `--site <site_id>` to every command that takes it. If the account has no active trial or subscription, every change will be refused, so tell the user now to sort out their plan in Converly at app.converly.io, rather than halfway through.
 
    If the tool isn't in `converly triggers`, Converly doesn't support it yet. Say so plainly, tell the user Converly adds tools on request, and offer to send the request with `converly support --kind form_tool_request`. Never improvise a workaround.
 
@@ -63,7 +63,7 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
 
    The reply lists the tool's filters in plain words, where each value comes from, and a ready-to-run example. Use it to narrow the flow to the form, page or event type the user wants.
 
-   - **If the tool needs connecting** (its `setup` block says `requires_connection: true`, as Typeform and Calendly do), connect it first. Run `converly triggers connect <tool> --site <site_id>`, share the link, explain the account owner must open it in their browser and sign in, and ask them to tell you when they've finished. Confirm with `converly handoffs wait <id>`. If the result lists steps the user still has to do in the tool itself, pass them on, and treat setup as unfinished until the first conversion arrives. Then list the account's real forms or event types:
+   - **If the tool needs connecting** (its `setup` block says `requires_connection: true`, as Typeform and Calendly do), connect it first. Run `converly triggers connect <tool> --site <site_id>`, share the link, explain the account owner must open it in their browser and sign in, and ask them to tell you when they've finished. Confirm with `converly handoffs wait <id>`. If the connect reply says `already_connected: true` instead, it is already connected and there is no link to share. If the result lists steps the user still has to do in the tool itself, pass them on, and treat setup as unfinished until the first conversion arrives. Then list the account's real forms or event types:
 
      ```
      converly triggers options <tool> --site <site_id>
@@ -72,7 +72,7 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
      Show the user the list and ask which one is theirs. Never invent values that are not in the list. The reply ends with the command to apply their choice.
    - **Tools Converly detects on the page itself** (Gravity Forms, Webflow forms and the rest) need no connection. Narrow those with the filters `converly triggers <tool>` lists, using the exact page path, or a value the user gives you.
 
-   If something has to happen after the form before it really counts (a verified signup, a payment), a form trigger counts too many. The `api` trigger is for that: `converly triggers connect api --site <site_id>` gives a webhook the site's backend calls when the conversion is confirmed. It needs someone who can change the site's code.
+   If something has to happen after the form before it really counts (a verified signup, a payment), a form trigger counts too many. The `api` trigger is for that. `converly triggers connect api --site <site_id>` returns a link to a page with the site's webhook URL and secret, which a person hands to whoever maintains the site's backend. The backend calls the webhook when the conversion is confirmed. Create that flow with `--trigger api --key <webhook key>` and no page or form filters. It needs someone who can change the site's code.
 
 4. **Connect the ad platform.** Find the platform in `converly destinations types` and read its `setup` notes. They say whether it must be connected first, and whether the platform's own tag (the Meta Pixel, the Google tag and so on) has to be on the website. If it must be connected and `converly destinations list` shows it isn't:
 
@@ -108,7 +108,7 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
 
 8. **Publish.** Read the summary from `flows validate` back to the user and get a yes, then run `converly flows publish <flow_id>`. Nothing fires until the flow is published. The reply's `next_step` says what to do next.
 
-9. **Get the snippet installed.** Run `converly install status <site_id>`. Unless detection is "confirmed", run `converly install snippet <site_id>` for the script tag, then choose the easiest way to get it onto the site. This step needs someone to act, so never skip it.
+9. **Get the snippet installed.** Run `converly install status <site_id>`. Unless detection is "confirmed" with source "heartbeat" (Converly seen running on the site recently), run `converly install snippet <site_id>` for the script tag, then choose the easiest way to get it onto the site. This step needs someone to act, so never skip it.
    - **If you are working in the website's code, offer to add it yourself.** Ask first. Put it in the `<head>` of every page, and say clearly if the site still needs deploying before the change is live.
    - **Otherwise give the user the script tag and the steps for their platform.** The snippet goes in the site's head section, through the website platform's custom code setting, or in Google Tag Manager as a Custom HTML tag that fires on all pages. Share the matching guide: `https://help.converly.io/installing-converly/install-on-<platform>` exists for `google-tag-manager`, `wordpress`, `webflow`, `framer`, `wix`, `squarespace` and `duda`, and `https://help.converly.io/installing-converly/install-converly` covers everything else.
    - **If someone else runs the website,** offer to write a short message the user can forward, with the script tag, where it goes and the guide link.
@@ -119,10 +119,10 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
     converly events list --email <the email they used>
     ```
 
-    Emails are never shown in results, so the email filter is how you find their test. Allow a minute, and a little longer for tools that were connected with a sign-in, such as Typeform or Calendly.
+    With a normal CLI sign-in, emails are never shown in results, so the email filter is how you find their test. Check the event's flow and time match their test. Allow a minute, and a little longer for tools that were connected with a sign-in, such as Typeform or Calendly. An empty result marked `"complete": false` only means the recent window has none, so also look at `converly events list --flow <flow_id> --limit 10` before deciding it didn't arrive.
     - **The conversion is there.** Run `converly events get <event_id>` to see what each ad platform did with it. If every platform accepted it, pass on the note that comes with it as written. If one failed, tell the user what they need to do, do your part as the reply says, and offer to make the fix.
     - **The conversion isn't there.** Run `converly install status <site_id>` to find out why.
-      - "confirmed" means Converly is running on the site, so the snippet is fine and the form wasn't picked up. Check the flow uses the right form tool and the right page or form, and that the submission really went through.
+      - "confirmed" with source "heartbeat" means Converly is running on the site, so the snippet is fine and the form wasn't picked up. Check the flow uses the right form tool and the right page or form, and that the submission really went through.
       - `origin_authorized` false means the website address on the site is wrong. Fix it with `converly sites update` and ask for another submission.
       - "never_seen" means Converly hasn't seen the script yet, which doesn't mean it isn't installed. Work through the steps the reply gives.
 
@@ -147,8 +147,10 @@ Aim for a published flow as quickly as possible, then get the snippet onto the w
 - If a connect keeps failing, a form tool isn't in `converly triggers`, or a problem has no explanation in the replies or the help, offer to contact Converly support. Only send once the user says yes. Converly adds the account, site and recent history itself. Don't promise when support will reply.
 
   ```
-  converly support --kind connection_problem|form_tool_request|delivery_problem|question --message "<what happened and what was tried>" --yes
+  converly support --kind question --message "<what happened and what was tried>" --yes
   ```
+
+  `--kind` is one of `connection_problem`, `form_tool_request`, `delivery_problem` or `question`.
 
 ## After setup: reading results
 
@@ -169,7 +171,7 @@ converly events get <event_id>
 - Write filters only as `--filters '<rules>'` (or `--pages`). Don't copy old trigger fields such as `conditions` or `pageFilter` into a flow.
 - Editing a published flow doesn't change what runs until you publish it again.
 - Click IDs (GCLID, FBCLID) only exist when a visitor arrives from an ad, so a test submission won't carry one. That is normal.
-- Anything the named commands don't cover: `converly api GET /flows?limit=5` sends a raw request to the REST API.
+- Anything the named commands don't cover: `converly api GET '/flows?limit=5'` sends a raw request to the REST API.
 
 ## Quick reference
 

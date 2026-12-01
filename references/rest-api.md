@@ -38,7 +38,7 @@ $CURL "$BASE/handoffs/{handoff_id}" -H "$AUTH"   # until status == "completed"
 $CURL "$BASE/trigger-types"
 $CURL "$BASE/destination-types"
 $CURL "$BASE/action-types?destination_type=google-ads"
-$CURL "$BASE/destinations/dest_google-ads/conversions" -H "$AUTH"
+$CURL "$BASE/destinations/dest_google-ads/conversions?site_id={site_id}" -H "$AUTH"
 
 # 5. Create, validate, publish a flow
 IDEM=$(uuidgen)
@@ -57,7 +57,7 @@ $CURL -X POST "$BASE/flows/{flow_id}/validate" -H "$AUTH"
 $CURL -X POST "$BASE/flows/{flow_id}/publish" -H "$AUTH" -H "Idempotency-Key: $(uuidgen)"
 
 # 6. After one real form submission, find it by the email the user submitted
-#    (emails are never shown in results)
+#    (whether emails show in results depends on the key's permissions)
 $CURL "$BASE/events?email=person%40example.com" -H "$AUTH"
 $CURL "$BASE/events?limit=20" -H "$AUTH"
 $CURL "$BASE/events/{event_id}" -H "$AUTH"

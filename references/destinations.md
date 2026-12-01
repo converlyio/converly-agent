@@ -42,20 +42,15 @@ Config shape:
 
 ## Google Analytics 4 (`google-analytics`)
 
-- Connect via handoff (OAuth, or paste a Measurement ID `G-XXXX` plus API secret inside the popup).
+- Connect via handoff (the Google sign-in in the popup).
 - The action fires a GA4 event by name (`generate_lead` is the conventional one for form fills). Use `--event-name generate_lead`.
 - To make it count as a conversion in GA4 reports, the user marks that event as a key event in GA4 Admin. Mention this.
 
 ## LinkedIn Ads (`linkedin-ads`)
 
-- Connect via handoff (paste token path inside the popup).
-- Fires a specific conversion rule, picked exactly like Google Ads conversions:
-
-```
-converly destinations conversions linkedin-ads
-converly flows create --site site_XXXX --name "Leads to LinkedIn" \
-  --trigger generic-form --destination linkedin-ads --conversion-id <id from the list>
-```
+- Connect via handoff.
+- Fires LinkedIn conversion rules. For a connection made with the LinkedIn sign-in, list them with `converly destinations conversions linkedin-ads --site <site_id>` and agree which with the user. If no list comes back, ask the user for the rule ids.
+- The action needs LinkedIn's own fields, so run `converly actions linkedin-ads` and build the flow with `--json` from its `config_example`, the same way as the TikTok example below. `--conversion-id` alone isn't enough for LinkedIn.
 
 ## TikTok Ads (`tiktok-ads`) and Reddit Ads (`reddit-ads`)
 
@@ -81,7 +76,7 @@ For `microsoft-ads`, `x-ads`, `pinterest-ads`, `snapchat-ads`, `adroll`, `tabool
 
 - No connect step (`converly destinations connect` will refuse and tell you so). Run `converly actions <type>`, build the flow with its `config_example` via `--json` exactly as in the TikTok example above, publish, done.
 - The platform's own base pixel must already be installed on the site. Converly tells the pixel to fire the conversion; it does not install the pixel. If you have page access, verify the pixel script is present before promising anything.
-- Delivery is browser side only, so ad blockers can suppress these. Verification is a real form submission appearing in `converly events list`.
+- Delivery is browser side only, so ad blockers can suppress these. Find the real test submission in `converly events list`, then check `converly events get <event_id>`: the platform's `client_status` should say it fired. The event being there alone doesn't prove the pixel fired.
 
 ## ChatGPT Ads (`chatgpt-ads`)
 
