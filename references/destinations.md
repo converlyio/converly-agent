@@ -11,7 +11,7 @@ Two families of destination:
 
 - Connect via handoff (OAuth in the user's browser).
 - The flow action fires a specific **conversion action** that must already exist in the Google Ads account. Pick it from `converly destinations conversions google-ads` and put its `id` in the config (`--conversion-id`).
-- If the list is empty, the user creates one in Google Ads (Goals → Conversions → New conversion action → Website, then "conversion created manually with code"), then re-list with `--refresh`.
+- If nothing fits, offer `converly destinations create-conversion`, but only after the user agrees, because it changes their real ad account. Or the user creates one in Google Ads (Goals → Conversions → New conversion action → Website, then "conversion created manually with code") and you re-list with `--refresh`.
 - `enhancedConversions` defaults to true. It sends hashed first party data (email) alongside the conversion, which improves match rates. Leave it on unless the user objects.
 - Google requires the account to have accepted the Customer Data Terms for Enhanced Conversions to work. If conversions are accepted but Google reports no enhanced data, that acceptance (in Google Ads settings) is the usual culprit.
 - Conversions attribute via the GCLID captured when the visitor clicked the ad. Organic visits carry no GCLID, so a form fill without an ad click still records in Converly but cannot attribute in Google Ads. Expected behaviour, not a bug.
@@ -67,7 +67,7 @@ converly actions tiktok-ads
 converly flows create --json '{
   "site_id": "site_XXXX",
   "name": "Leads to TikTok",
-  "trigger_config": { "integrationId": "generic-form", "pageFilter": "all" },
+  "trigger_config": { "integrationId": "generic-form" },
   "actions_config": [{ "id": "act-1", "integrationId": "tiktok-ads",
     "config": <the config_example from converly actions, with your values> }]
 }'

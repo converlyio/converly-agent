@@ -31,14 +31,26 @@ If you have repo or page access, inspect the form markup and decide yourself. Em
 
 ## Filters
 
-The simple CLI form defaults to all pages (`pageFilter: "all"`), and that is a valid, publishable flow. Narrowing options, honestly stated:
+A flow with no filter fires for every form of that type anywhere on the site. That is valid and publishable, but most sites have more than one form, so ask which one counts and narrow to it.
 
-- **By page** (works for every browser-detected tool): `--pages /contact,/demo`. This is the only per-form narrowing that works for browser-detected tools. When the site has more than one form, ask which page the form the user cares about lives on and narrow to it, otherwise a contact form and a newsletter box report as the same conversion.
-- **By specific form or event type** (connection-required providers only: Typeform, Jotform, Calendly, Acuity). Once the platform is connected, list its real forms or event types with `converly triggers options <slug> --site <site_id>`. Each field in the result carries the account's actual values with their `id` and `name`. Offer the user a specific one, then narrow the flow by writing `trigger_config.conditions` keyed by that field, for example `converly flows update <flow_id> --json '{"trigger_config": {"conditions": {"form": {"ids": ["abc123"], "names": ["Demo Request"]}}}}'`. The values come live from the platform, so never invent condition values that `triggers options` did not return. Respect its `notes` too: a field marked `available: false` means the values could not be fetched, not that the account has none.
+Converly keeps each tool's filters on its side, so this skill doesn't list them. Ask the CLI:
 
-There is no `formId`, `formSelector`, or CSS-selector filter on any surface. The only two filters the loader actually honours are the page path (above) and, for connected platforms, the `conditions` shape from `triggers options`. Any other field you put on the trigger is silently dropped at publish and the flow fires on every form of that type, so do not guess a filter field.
+```
+converly triggers <tool>
+```
 
-To adjust an existing flow, pass just the changed field to `converly flows update <flow_id> --json '{"trigger_config": {...}}'`.
+The reply lists that tool's filters in plain words (page, form, event type and so on), where each value comes from (typed in, or listed by `converly triggers options`), and a ready-to-run example. Apply filters with `--filters` on `flows create` or `flows update`:
+
+```
+converly flows update <flow_id> --filters '{"match":"all","list":[{"field":"page","op":"only","values":["/contact"]}]}'
+```
+
+- `match` is `all` or `any`. Each rule has a `field` from `converly triggers <tool>`, an `op` of `only` or `except`, and its `values`.
+- `--pages /contact,/demo` is the shortcut when only the page matters. Use one or the other, not both.
+- For a tool that lists its values (connected tools such as Typeform and Calendly), run `converly triggers options <tool> --site <site_id>`, show the user the real forms or event types, and ask which one is theirs. The reply ends with the command to apply it. Never invent values that are not in the list, and respect its `notes`.
+- For a value the user types in (a page path, or a form id where the tool takes one), use exactly what they give you.
+- A value in angle brackets, like `<form id ...>`, is an example. Converly refuses it, so replace it with a real value.
+- Write filters only this way. Older trigger fields such as `conditions` or `pageFilter` are not the way to narrow a flow.
 
 ## When nothing fires
 
