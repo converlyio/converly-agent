@@ -56,9 +56,11 @@ curl -sS --fail-with-body -X POST "$BASE/flows" -H "$AUTH" -H "Content-Type: app
 $CURL -X POST "$BASE/flows/{flow_id}/validate" -H "$AUTH"
 $CURL -X POST "$BASE/flows/{flow_id}/publish" -H "$AUTH" -H "Idempotency-Key: $(uuidgen)"
 
-# 6. After one real form submission, find it by the email the user submitted
+# 6. After one real form submission, find it by time and flow if details were not collected
 #    (whether emails show in results depends on the key's permissions)
 $CURL "$BASE/events?email=person%40example.com" -H "$AUTH"
+$CURL "$BASE/events?flow_id={flow_id}&limit=20" -H "$AUTH"
+$CURL "$BASE/events?status=no_consent&limit=20" -H "$AUTH"
 $CURL "$BASE/events?limit=20" -H "$AUTH"
 $CURL "$BASE/events/{event_id}" -H "$AUTH"
 ```
@@ -66,8 +68,23 @@ $CURL "$BASE/events/{event_id}" -H "$AUTH"
 Notes that differ from what you might assume:
 
 - IDs are prefixed (`site_`, `flow_`, `hdf_`, `evt_`). Use them verbatim in paths.
-- Every POST accepts an `Idempotency-Key` header; one UUID per logical operation, reused verbatim on retries of that operation.
+- For creates, use one `Idempotency-Key` per logical operation, reused verbatim on retries. Consent writes use the revision check below and do not replay an earlier saved response.
 - `meta-ads` is rejected as a slug; the Meta slug is `meta`.
 - `value`/`currency` nest INSIDE the `conversion` object; the enhanced conversions toggle is top level `enhancedConversions`.
 - To narrow a flow, send `trigger_config.filters` with the rules shape from `GET /trigger-types?integration_id=<tool>` (its `example_filters`). Values in angle brackets are examples and are refused.
 - Events list is a bounded snapshot (limit max 100, no cursors). Narrow with `occurred_after`, `flow_id`, `email`, `status`.
+
+## Cookie consent
+
+Follow the offer and confirmation steps in SKILL.md and [consent.md](consent.md). These paths are relative to the base URL above and use the public `site_id`.
+
+| Method and path | Body |
+| --- | --- |
+| `GET /sites/{site_id}/consent-settings` | None. Read before every change. |
+| `POST /sites/{site_id}/consent-settings/enable` | `integration`, `confirmed_with_user: true`, and `banner_confirmed: true` only after confirming an unseen banner. |
+| `PUT /sites/{site_id}/consent-settings` | Only supplied `banner_missing`, `gpc_mode` or `strict` settings. |
+| `POST /sites/{site_id}/consent-settings/disable` | `confirmed_with_user: true`. |
+
+Reads require `sites:read`. Writes require `sites:write`, an active entitlement and `If-Match: "<rev>"` with the integer from `consent_settings.rev`. Keep the quotes around the revision. Successful responses return `ETag: "<rev>"` and `Cache-Control: no-store`. Missing revision returns 428, invalid input 400, changed settings 412, and an unseen banner without confirmation or a second enabled integration 409. Read again after a 412. Never bypass a refusal or repeat a saved change to repair its history.
+
+The consent note, consent section and field states on events have the meaning described in SKILL.md. No consent is not a failure and needs no repair. Read the consent note as written. A No consent conversion proves the script and flow work, but not delivery to an ad platform. When contact details were not collected, search by time and flow without an email filter.
