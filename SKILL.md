@@ -153,9 +153,9 @@ With a normal CLI sign-in, emails are never shown in results, so the email filte
 
 ### 11. Offer cookie consent after the test
 
-Only after a conversion arrives, run `converly consent get` for the website. If Converly found a banner and no integration is enabled, use the returned banner name and the Cookie Consent tab’s words to explain what enabling changes. Ask once. A no is a full answer, so do not ask again in this setup. Do not mention cookies before this step unless the user asks or the returned installation instructions require it. Give no legal advice.
+Only after a conversion arrives, run `converly consent get <site_id>` for the website. If Converly found a banner and no integration is enabled, use the returned banner name and the words in the Consent tab in the website’s settings to explain what enabling changes. Ask once. A no is a full answer, so do not ask again in this setup. Do not mention cookies before this step unless the user asks or the returned installation instructions require it. Give no legal advice.
 
-Read [references/consent.md](references/consent.md) before changing consent settings, or when the user asks about cookie consent. Enabling and disabling require the user’s recorded yes. If Converly has not seen the selected banner, first ask the user to confirm it is on this website. Follow any returned setup or removal instructions. If their banner is not listed, offer to contact Converly support after asking, with a message starting “Cookie banner request” and including the banner name and website. Cookie consent is optional and does not block setup.
+Read [references/consent.md](references/consent.md) before changing consent settings, or when the user asks about cookie consent. Ask the user and get their yes before enabling or disabling. If Converly has not seen the selected banner, first ask the user to confirm it is on this website. Follow any returned setup or removal instructions. If their banner is not listed, offer to contact Converly support after asking, with a message starting “Cookie banner request” and including the banner name and website. Cookie consent is optional and does not block setup.
 
 ### 12. Wrap up
 
@@ -198,7 +198,7 @@ converly events get <event_id>
 
 `events list` is a recent snapshot (max 100, no paging). Narrow with `--since`, `--flow`, `--email` or `--status`. `events get` shows each platform's result for one conversion.
 
-No consent is not a failure and needs no repair. Read the consent note as written. The choice lives on the Cookie Consent tab. Check each destination separately because one may be held while another was delivered or failed. Report a real platform error plainly. Do not count `no_consent` or a destination’s `skipped_no_consent` as a problem. When contact details were not collected, search by time and flow without an email filter.
+No consent is not a failure and needs no repair. Read the consent note as written. The choice lives on the Consent tab in the website’s settings. Check each destination separately because one may be held while another was delivered or failed. Report a real platform error plainly. Do not count `no_consent` or a destination’s `skipped_no_consent` as a problem. When contact details were not collected, search by time and flow without an email filter.
 
 Read `consent_note.sentence` and its `help_url`, and the returned `consent` section for the banner, marketing and analytics answers and where they were read from. For `name`, `email`, `phone`, `ip` and `click_ids`, use `field_states` to distinguish `collected`, `not_collected`, `removed` and `not_on_form`. Missing or unreadable consent details do not mean the conversion is missing or that the visitor declined.
 
@@ -233,7 +233,7 @@ converly install snippet <site_id>
 converly install status <site_id>
 converly events list --email <email>             # after one real test submission
 converly events get <event_id>
-converly consent get                             # read the chosen website's consent settings
+converly consent get <site_id>                   # read the chosen website's consent settings
 converly consent enable --help                   # enable only after the user's yes
 converly consent settings --help                 # change only the requested settings
 converly consent disable --help                  # disable only after the user's yes

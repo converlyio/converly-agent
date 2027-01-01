@@ -62,4 +62,4 @@ Work through, in order:
 4. Right provider slug for what actually renders the form? (See "Picking the right slug".)
 5. Still nothing: `converly events list --status failed` and `converly events get` on anything that appears. The event detail carries each destination's result and an `error_code` when one failed (older events may lack a usable one). For the common codes it adds a plain `reason` with the fix, and guidance to pass on.
 
-Also look for the test by time and flow without a failed-status or email filter. No consent is not a failure and needs no repair. Read the consent note as written. Check each destination separately because one may be held while another was delivered or failed. Report a real platform error plainly.
+Also look for the test by time and flow without a failed-status or email filter. No consent is not a failure and needs no repair. Read the consent note as written. The choice lives on the Consent tab in the website’s settings. Check each destination separately because one may be held while another was delivered or failed. Report a real platform error plainly.

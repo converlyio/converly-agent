@@ -82,9 +82,9 @@ Follow the offer and confirmation steps in SKILL.md and [consent.md](consent.md)
 | --- | --- |
 | `GET /sites/{site_id}/consent-settings` | None. Read before every change. |
 | `POST /sites/{site_id}/consent-settings/enable` | `integration`, `confirmed_with_user: true`, and `banner_confirmed: true` only after confirming an unseen banner. |
-| `PUT /sites/{site_id}/consent-settings` | Only supplied `banner_missing`, `gpc_mode` or `strict` settings. |
+| `PUT /sites/{site_id}/consent-settings` | Only supplied `banner_missing` (`hold` or `send`) or `gpc_mode` (`off` or `on`) settings. |
 | `POST /sites/{site_id}/consent-settings/disable` | `confirmed_with_user: true`. |
 
 Reads require `sites:read`. Writes require `sites:write`, an active entitlement and `If-Match: "<rev>"` with the integer from `consent_settings.rev`. Keep the quotes around the revision. Successful responses return `ETag: "<rev>"` and `Cache-Control: no-store`. Missing revision returns 428, invalid input 400, changed settings 412, and an unseen banner without confirmation or a second enabled integration 409. Read again after a 412. Never bypass a refusal or repeat a saved change to repair its history.
 
-The consent note, consent section and field states on events have the meaning described in SKILL.md. No consent is not a failure and needs no repair. Read the consent note as written. A No consent conversion proves the script and flow work, but not delivery to an ad platform. When contact details were not collected, search by time and flow without an email filter.
+The consent note, consent section and field states on events have the meaning described in SKILL.md. No consent is not a failure and needs no repair. Read the consent note as written. The choice lives on the Consent tab in the website’s settings. A No consent conversion proves the script and flow work, but not delivery to an ad platform. When contact details were not collected, search by time and flow without an email filter.
